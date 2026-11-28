@@ -1,0 +1,1 @@
+{"server":"UZAI","gamma":1,"mode":"Cloud","time":"now","brain":"UZAI-Brain","version":1}
