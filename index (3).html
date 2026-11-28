@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZOrmeLO Everything</title></head>
+<body style="font-family:sans-serif;padding:16px">
+<h2>ZOrmeLO Everything - UZAI Server</h2>
+<p>Gamma: <span id="g">-</span> | Mode: <span id="m">-</span> | D: <span id="d">100</span> | Q: <span id="q">0</span></p>
+<input id="inp" placeholder="Type: what is photosynthesis" style="width:100%;padding:12px;font-size:16px">
+<button onclick="ask()" style="width:100%;padding:12px;margin-top:8px">Ask Brain</button>
+<p id="out" style="background:#f0f0f0;padding:12px"></p>
+<script src="uzai-engine.js"></script>
+<script src="uzai-brain.js"></script>
+<script>
+let loss=0.1, delay=0.3, lambda=1;
+function ask(){
+  let x=document.getElementById('inp').value || "hello";
+  let g=gammaFn(loss,delay,lambda);
+  let r=askBrain(x,g);
+  document.getElementById('g').innerText=g.toFixed(2);
+  document.getElementById('m').innerText=r.mode;
+  document.getElementById('d').innerText=r.D;
+  document.getElementById('q').innerText=Q;
+  document.getElementById('out').innerText=r.answer;
+}
+</script>
+</body></html>
