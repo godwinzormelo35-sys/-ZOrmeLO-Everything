@@ -1,0 +1,73 @@
+
+===== uzai-status.json =====
+{"server":"UZAI","gamma":1,"mode":"Cloud","time":"now","brain":"UZAI-Brain","version":1}
+
+===== uzai-engine.js =====
+function gammaFn(loss, delay, lambda){
+  return (1 - loss) * Math.exp(-lambda * delay);
+}
+function betaFn(gamma){
+  if(gamma >= 0.75) return 1;
+  if(gamma >= 0.25) return gamma;
+  return 0;
+}
+function modeFn(gamma){
+  if(gamma >= 0.75) return "Cloud";
+  if(gamma >= 0.25) return "Split";
+  return "Local";
+}
+let Q = 0;
+function queueUpdate(x, gamma, phi){
+  Q = Math.max(0, Q + x - gamma * phi);
+  return Q;
+}
+
+===== uzai-brain.js =====
+let D = 100;
+function localBrain(x){
+  return "Local Brain answer for: " + x;
+}
+function cloudBrain(x){
+  D = D + 1;
+  return "Database Brain answer for: " + x + " | D now " + D;
+}
+function askBrain(x, gamma){
+  let beta = betaFn(gamma);
+  let mode = modeFn(gamma);
+  if(mode === "Cloud") return {mode: mode, answer: cloudBrain(x), D: D};
+  if(mode === "Split") return {mode: mode, answer: "Split: " + localBrain(x) + " + " + cloudBrain(x), D: D};
+  queueUpdate(10, gamma, 500);
+  return {mode: mode, answer: localBrain(x) + " | Queued. Q=" + Q, D: D};
+}
+
+===== index.html =====
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZOrmeLO Everything</title></head>
+<body style="font-family:sans-serif;padding:16px">
+<h2>ZOrmeLO Everything - UZAI Server</h2>
+<p>Gamma: <span id="g">-</span> | Mode: <span id="m">-</span> | D: <span id="d">100</span> | Q: <span id="q">0</span></p>
+<input id="inp" placeholder="Type: what is photosynthesis" style="width:100%;padding:12px;font-size:16px">
+<button onclick="ask()" style="width:100%;padding:12px;margin-top:8px">Ask Brain</button>
+<p id="out" style="background:#f0f0f0;padding:12px"></p>
+<script src="uzai-engine.js"></script>
+<script src="uzai-brain.js"></script>
+<script>
+let loss=0.1, delay=0.3, lambda=1;
+function ask(){
+  let x=document.getElementById('inp').value || "hello";
+  let g=gammaFn(loss,delay,lambda);
+  let r=askBrain(x,g);
+  document.getElementById('g').innerText=g.toFixed(2);
+  document.getElementById('m').innerText=r.mode;
+  document.getElementById('d').innerText=r.D;
+  document.getElementById('q').innerText=Q;
+  document.getElementById('out').innerText=r.answer;
+}
+</script>
+</body></html>
+
+===== README.txt =====
+ZOrmeLO Everything - UZAI Server
+Files: index.html, uzai-engine.js, uzai-brain.js, uzai-status.json
+Run in Termux: python -m http.server 8000
+Then open http://localhost:8000
+Push: git add . / git commit -m "Add Everything server" / git push
