@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IZORAi — Luxury 6-in-1 Social Suite</title>
+<style>
+  :root {
+    --bg-obsidian: #08090D;
+    --bg-velvet: #11131C;
+    --bg-card: #161924;
+    --bg-glass: rgba(22, 25, 36, 0.85);
+    --gold-primary: #D4AF37;
+    --gold-light: #F3E5AB;
+    --gold-dim: rgba(212, 175, 55, 0.18);
+    --gold-border: rgba(212, 175, 55, 0.32);
+    --ivory: #F5F5F7;
+    --muted: #9A9EAE;
+    --danger: #FF5252;
+    --success: #00E676;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-obsidian);
+    color: var(--ivory);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* LUXURY TYPOGRAPHY & ACCENTS */
+  .brand-title {
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: bold;
+  }
+
+  .gold-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    background: var(--gold-dim);
+    color: var(--gold-light);
+    border: 1px solid var(--gold-border);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #E5C158, #B8860B);
+    color: #08090D;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn-gold:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-gold:active { transform: translateY(0); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--gold-light);
+    border: 1px solid var(--gold-border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-outline:hover { background: var(--gold-dim); }
+
+  /* AUTH GATEWAY OVERLAY */
+  #authScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: radial-gradient(circle at top right, #1D1A12 0%, #08090D 60%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--bg-velvet);
+    border: 1px solid var(--gold-border);
+    border-radius: 22px;
+    padding: 32px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg-obsidian);
+    padding: 4px;
+    border-radius: 12px;
+    margin: 20px 0;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .auth-tab {
+    padding: 10px;
+    text-align: center;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .auth-tab.active {
+    background: var(--gold-dim);
+    color: var(--gold-light);
+    border: 1px solid var(--gold-border);
+  }
+
+  .field-group { margin-bottom: 14px; }
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field-group input, .field-group select, .field-group textarea {
+    width: 100%;
+    background: var(--bg-obsidian);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--ivory);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+  }
+  .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+    border-color: var(--gold-primary);
+  }
+
+  .auth-error {
+    color: var(--danger);
+    font-size: 12.5px;
+    margin-bottom: 12px;
+    min-height: 18px;
+  }
+
+  /* APP SHELL */
+  #appShell { display: none; min-height: 100vh; }
+
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--gold-border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .search-box {
+    flex: 1;
+    max-width: 420px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--bg-obsidian);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 999px;
+    padding: 9px 16px;
+    color: var(--ivory);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--gold-primary); }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--gold-border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  .avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-primary), #7A5C12);
+    color: #08090D;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* 6-MODE LUXURY NAVIGATION BAR */
+  .mode-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 14px 20px;
+    background: var(--bg-velvet);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    scrollbar-width: none;
+  }
+  .mode-nav::-webkit-scrollbar { display: none; }
+
+  .mode-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .mode-chip small {
+    font-size: 10px;
+    opacity: 0.7;
+    font-weight: 400;
+  }
+  .mode-chip.active {
+    background: var(--gold-dim);
+    color: var(--gold-light);
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.15);
+  }
+
+  /* MAIN LAYOUT */
+  .main-grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 260px 1fr 290px;
+    gap: 20px;
+  }
+
+  @media (max-width: 980px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .sidebar-left, .sidebar-right { display: none; }
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .panel-gold {
+    border: 1px solid var(--gold-border);
+    background: linear-gradient(180deg, rgba(212,175,55,0.07) 0%, var(--bg-card) 100%);
+  }
+
+  /* COMPOSER */
+  .composer-box {
+    background: var(--bg-card);
+    border: 1px solid var(--gold-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .composer-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .composer-top textarea {
+    flex: 1;
+    background: var(--bg-obsidian);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    color: var(--ivory);
+    padding: 12px;
+    font-size: 14px;
+    resize: none;
+    min-height: 74px;
+    outline: none;
+  }
+  .composer-top textarea:focus { border-color: var(--gold-primary); }
+  .composer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .composer-controls select, .composer-controls input {
+    background: var(--bg-obsidian);
+    border: 1px solid var(--gold-border);
+    color: var(--gold-light);
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  /* FEED CARDS */
+  .post-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s ease;
+  }
+  .post-card:hover { border-color: var(--gold-border); }
+
+  .post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .post-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .author-name { font-weight: 700; font-size: 14.5px; }
+  .author-meta { font-size: 12px; color: var(--muted); }
+
+  .mode-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    color: var(--gold-primary);
+    border: 1px solid var(--gold-border);
+  }
+
+  .post-body {
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    color: #EAECEF;
+  }
+
+  /* DISTINCT VISUAL FORMATS PER LABEL */
+  .media-frame {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--gold-border);
+    margin-bottom: 14px;
+    background: #0B0D13;
+  }
+  .media-frame-visual {
+    height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    background: radial-gradient(circle at center, #252014 0%, #0C0E14 100%);
+  }
+
+  /* FLASH (TIKTOK VERTICAL PLAYER) */
+  .flash-player {
+    height: 360px;
+    max-width: 260px;
+    margin: 0 auto 14px auto;
+    border-radius: 18px;
+    border: 1.5px solid var(--gold-primary);
+    background: linear-gradient(160deg, #1E1A10 0%, #090A0F 55%, #191C2B 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .flash-play-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    border: 1.5px solid var(--gold-primary);
+    color: var(--gold-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin: auto;
+  }
+
+  /* STUDIO (YOUTUBE WIDE PLAYER) */
+  .studio-player {
+    height: 210px;
+    border-radius: 12px;
+    border: 1px solid var(--gold-border);
+    background: linear-gradient(135deg, #141824, #090A0F);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* PRO (LINKEDIN EXECUTIVE CARD) */
+  .pro-box {
+    background: rgba(212, 175, 55, 0.06);
+    border-left: 3px solid var(--gold-primary);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+
+  /* CIRCLES (FACEBOOK COMMUNITY EVENT/GROUP) */
+  .circle-box {
+    background: #10131C;
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ACTIONS BAR */
+  .post-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    gap: 8px;
+  }
+  .action-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-btn:hover { background: rgba(255,255,255,0.05); color: var(--ivory); }
+  .action-btn.liked { color: var(--gold-primary); font-weight: 700; }
+
+  .tip-btn {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .tip-btn:hover { background: var(--gold-primary); color: #08090D; }
+
+  /* TOAST NOTIFICATION */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-velvet);
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-light);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 2000;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ======================================================================= -->
+<!-- REAL-TIME AUTHENTICATION GATEWAY                                        -->
+<!-- ======================================================================= -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div style="text-align:center;">
+      <div class="gold-badge" style="margin-bottom:10px;">PRIVATE LUXURY NETWORK</div>
+      <h1 class="brand-title" style="font-size:32px;">IZORAi</h1>
+      <p style="color:var(--muted); font-size:13px; margin-top:6px;">
+        Six Worlds. One Obsidian Standard. Zero Noise.
+      </p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Create Account</div>
+    </div>
+
+    <div id="authError" class="auth-error"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="field-group">
+        <label>Email or Handle</label>
+        <input type="text" id="loginIdentifier" placeholder="e.g. kwame@izorai.com or @kwame" required>
+      </div>
+      <div class="field-group">
+        <label>Passcode</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-gold" style="width:100%; margin-top:6px;">Enter IZORAi Suite</button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+      <div class="field-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="e.g. Ama Mensah" required>
+      </div>
+      <div class="field-group">
+        <label>Handle</label>
+        <input type="text" id="regHandle" placeholder="e.g. @amamensah" required>
+      </div>
+      <div class="field-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="ama@izorai.com" required>
+      </div>
+      <div class="field-group">
+        <label>Passcode</label>
+        <input type="password" id="regPassword" placeholder="Minimum 4 characters" required>
+      </div>
+      <div class="field-group">
+        <label>Membership Prestige Tier</label>
+        <select id="regTier">
+          <option value="IZORAi Gold">IZORAi Gold (Verified Crest + ₵500 Wallet Bonus)</option>
+          <option value="Standard">Standard Member (All 6 Modes Included)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-gold" style="width:100%; margin-top:6px;">Activate Membership</button>
+    </form>
+
+    <div style="margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08); text-align:center;">
+      <button type="button" class="btn-outline" style="width:100%;" onclick="instantDemoLogin()">
+        Instant 1-Click VIP Demo Access
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MAIN 6-IN-1 IZORAi APPLICATION SHELL                                    -->
+<!-- ======================================================================= -->
+<div id="appShell">
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span class="brand-title" style="font-size:23px;">IZORAi</span>
+      <span class="gold-badge">6-IN-1 SUITE</span>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="liveSearchInput" placeholder="Search Pulse, Flash, Pro jobs, Studio videos..." oninput="renderFeed()">
+    </div>
+
+    <div class="user-pill">
+      <div class="avatar-circle" id="headerAvatar">K</div>
+      <div>
+        <div style="font-weight:700; font-size:12.5px;" id="headerName">Member</div>
+        <div style="font-size:11px; color:var(--gold-primary);" id="headerBalance">₵500.00</div>
+      </div>
+      <button class="btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- 6 CUSTOM-LABELED SOCIAL MODES -->
+  <nav class="mode-nav" id="modeNav">
+    <div class="mode-chip active" data-mode="ALL" onclick="selectMode('ALL', this)">
+      All Worlds <small>Unified</small>
+    </div>
+    <div class="mode-chip" data-mode="Pulse" onclick="selectMode('Pulse', this)">
+      IZORAi Pulse <small>MicroWire</small>
+    </div>
+    <div class="mode-chip" data-mode="Flash" onclick="selectMode('Flash', this)">
+      IZORAi Flash <small>Short Clips</small>
+    </div>
+    <div class="mode-chip" data-mode="Frames" onclick="selectMode('Frames', this)">
+      IZORAi Frames <small>Gallery</small>
+    </div>
+    <div class="mode-chip" data-mode="Studio" onclick="selectMode('Studio', this)">
+      IZORAi Studio <small>Long Video</small>
+    </div>
+    <div class="mode-chip" data-mode="Pro" onclick="selectMode('Pro', this)">
+      IZORAi Pro <small>Careers & B2B</small>
+    </div>
+    <div class="mode-chip" data-mode="Circles" onclick="selectMode('Circles', this)">
+      IZORAi Circles <small>Communities</small>
+    </div>
+  </nav>
+
+  <div class="main-grid">
+    <!-- LEFT SIDEBAR: PROFILE & WALLET -->
+    <aside class="sidebar-left">
+      <div class="panel panel-gold">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+          <div class="avatar-circle" style="width:46px; height:46px; font-size:18px;" id="sideAvatar">K</div>
+          <div>
+            <div style="font-weight:700; font-size:15px;" id="sideName">Member Name</div>
+            <div style="color:var(--muted); font-size:12px;" id="sideHandle">@handle</div>
+          </div>
+        </div>
+        <div class="gold-badge" id="sideTierBadge" style="margin-bottom:14px;">IZORAi GOLD</div>
+        <div style="background:var(--bg-obsidian); padding:12px; border-radius:10px; border:1px solid var(--gold-border);">
+          <div style="font-size:11px; color:var(--muted);">CREATOR & MoMo WALLET</div>
+          <div style="font-size:20px; font-weight:800; color:var(--gold-light); margin-top:4px;" id="sideWallet">₵500.00</div>
+          <button class="btn-outline" style="width:100%; margin-top:10px; font-size:12px;" onclick="topUpWallet()">
+            + Top Up ₵100 (Instant)
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="font-size:12px; font-weight:700; color:var(--gold-primary); margin-bottom:10px;">
+          ARCHITECTURAL STATUS
+        </div>
+        <div style="font-size:12.5px; color:var(--muted); line-height:1.6;">
+          • Local Engine: <strong style="color:var(--success);">Active (0ms)</strong><br>
+          • External AI Keys: <strong style="color:var(--ivory);">None Required</strong><br>
+          • Data Saver Mode: <strong style="color:var(--gold-light);">Adaptive HLS</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STREAM: COMPOSER + UNIFIED FEED -->
+    <main>
+      <div class="composer-box">
+        <div class="composer-top">
+          <div class="avatar-circle" id="compAvatar">K</div>
+          <textarea id="postContent" placeholder="Broadcast to IZORAi Pulse, pitch on IZORAi Pro, or publish a Flash/Studio release..."></textarea>
+        </div>
+        <div class="composer-controls">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="postModeSelect">
+              <option value="Pulse">IZORAi Pulse (Micro-Post)</option>
+              <option value="Flash">IZORAi Flash (Vertical Clip)</option>
+              <option value="Frames">IZORAi Frames (Photo Showcase)</option>
+              <option value="Studio">IZORAi Studio (Long Video)</option>
+              <option value="Pro">IZORAi Pro (Executive / Job)</option>
+              <option value="Circles">IZORAi Circles (Community)</option>
+            </select>
+            <input type="text" id="postTagInput" placeholder="Tag or Headline (e.g. Accra Tech)" style="width:200px;">
+          </div>
+          <button class="btn-gold" onclick="publishPost()">Publish Now</button>
+        </div>
+      </div>
+
+      <div id="feedContainer"></div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: CURATED LUXURY HIGHLIGHTS -->
+    <aside class="sidebar-right">
+      <div class="panel panel-gold">
+        <div style="font-size:12px; font-weight:700; color:var(--gold-primary); letter-spacing:0.8px; margin-bottom:12px;">
+          THE SIX IZORAi LABELS
+        </div>
+        <div style="font-size:12.5px; color:var(--muted); line-height:1.7;">
+          <strong style="color:var(--ivory);">Pulse:</strong> Real-time wires & threads<br>
+          <strong style="color:var(--ivory);">Flash:</strong> 60s vertical short clips<br>
+          <strong style="color:var(--ivory);">Frames:</strong> Editorial photo grids<br>
+          <strong style="color:var(--ivory);">Studio:</strong> Full-length video channels<br>
+          <strong style="color:var(--ivory);">Pro:</strong> Verified CVs & executive roles<br>
+          <strong style="color:var(--ivory);">Circles:</strong> Private VIP groups & events
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="font-size:12px; font-weight:700; color:var(--gold-light); margin-bottom:10px;">
+          TRENDING IN ACCRA & GLOBAL
+        </div>
+        <div style="font-size:13px; margin-bottom:10px;">
+          <div style="font-weight:700;">#ZorMeLoOfflineSuite</div>
+          <div style="font-size:11.5px; color:var(--muted);">14.2K builders in IZORAi Pulse</div>
+        </div>
+        <div style="font-size:13px; margin-bottom:10px;">
+          <div style="font-weight:700;">Senior Systems Architect</div>
+          <div style="font-size:11.5px; color:var(--muted);">Verified Role • IZORAi Pro</div>
+        </div>
+        <div style="font-size:13px;">
+          <div style="font-weight:700;">Gold Coast Founders Circle</div>
+          <div style="font-size:11.5px; color:var(--muted);">3,890 VIP Members • IZORAi Circles</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // === IZORAi SERVER - Supabase - Microsoft style ===
+  // NO key is hardcoded here. On first install, app asks for key once, like Microsoft.
+  // Buyer pastes THEIR anon key once, app saves it in phone, never asks again.
+  const SUPABASE_URL = "https://jehoxxvddbyllkmlmjeb.supabase.co";
+  let SUPABASE_KEY = localStorage.getItem("IZORAI_SUPABASE_KEY") || "";
+  if (!SUPABASE_KEY) {
+    const k = prompt("Enter your Supabase Anon Key to install IZORAi (once only, like Microsoft key):");
+    if (k) { SUPABASE_KEY = k.trim(); localStorage.setItem("IZORAI_SUPABASE_KEY", SUPABASE_KEY); }
+  }
+  function hasKey() { return !!SUPABASE_KEY; }
+  function supaHeaders() { return { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=representation" }; }
+  async function serverSavePost(p) {
+    if (!hasKey()) return null;
+    try {
+      const r = await fetch(SUPABASE_URL + "/rest/v1/posts", { method: "POST", headers: supaHeaders(), body: JSON.stringify({ text: p.content, author: p.author, community: p.mode, endorse: p.likes || 0, tip_total: p.tips || 0 }) });
+      return await r.json();
+    } catch(e) { return null; }
+  }
+  async function serverLoadPosts() {
+    if (!hasKey()) return null;
+    try {
+      const r = await fetch(SUPABASE_URL + "/rest/v1/posts?select=*&order=created_at.desc&limit=100", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } });
+      const rows = await r.json();
+      if (!Array.isArray(rows)) return null;
+      return rows.map(row => ({ id: row.id, author: row.author || "User", handle: "@user", tier: "Member", mode: row.community || "Pulse", headline: "IZORAi " + (row.community || "Pulse"), content: row.text || "", likes: row.endorse || 0, likedByMe: false, tips: row.tip_total || 0, time: "Server" }));
+    } catch(e) { return null; }
+  }
+  async function serverUpdatePost(id, patch) {
+    if (!hasKey()) return;
+    try { await fetch(SUPABASE_URL + "/rest/v1/posts?id=eq." + id, { method: "PATCH", headers: supaHeaders(), body: JSON.stringify(patch) }); } catch(e) {}
+  }
+
+  // =========================================================================
+  // LOCAL STORAGE KEYS & INITIAL SEED DATA (ZERO EXTERNAL API DEPENDENCY)
+  // =========================================================================
+  const USERS_KEY = 'izorai_users_v1';
+  const SESSION_KEY = 'izorai_session_v1';
+  const POSTS_KEY = 'izorai_posts_v1';
+
+  const DEFAULT_POSTS = [
+    {
+      id: 101,
+      author: 'Kwame Boateng',
+      handle: '@kwame_arch',
+      tier: 'IZORAi Gold',
+      mode: 'Pro',
+      headline: 'Lead Unix & Mobile Systems Engineer • Accra / Remote',
+      content: 'Hiring 3 systems engineers to build offline-first mobile toolkits. Verified Git & Linux kernel credentials earn fast-track interviews.',
+      likes: 84,
+      likedByMe: false,
+      tips: 150,
+      time: '12m ago'
+    },
+    {
+      id: 102,
+      author: 'Nana Ama',
+      handle: '@nana_visuals',
+      tier: 'IZORAi Gold',
+      mode: 'Flash',
+      headline: '0:42 • Midnight Gold Architecture Tour',
+      content: 'Swipe up for the full 60fps vertical walkthrough—compressed on-device to 3.8 MB for instant zero-buffer playback.',
+      likes: 412,
+      likedByMe: false,
+      tips: 320,
+      time: '28m ago'
+    },
+    {
+      id: 103,
+      author: 'ZorMeLo Labs',
+      handle: '@zormelo',
+      tier: 'IZORAi Gold',
+      mode: 'Pulse',
+      headline: 'Breaking Architecture Release',
+      content: 'Why pay recurring cloud AI fees when deterministic SQLite FTS5 indexing searches 10,000+ Unix commands in under 2 milliseconds right on the phone?',
+      likes: 239,
+      likedByMe: false,
+      tips: 95,
+      time: '1h ago'
+    },
+    {
+      id: 104,
+      author: 'Kojo Mensah',
+      handle: '@kojostudio',
+      tier: 'IZORAi Gold',
+      mode: 'Studio',
+      headline: '24:18 • Building High-Margin Offline Software in Ghana',
+      content: 'Full masterclass on packaging local-first apps, Mobile Money creator tipping, and zero-server overhead.',
+      likes: 615,
+      likedByMe: false,
+      tips: 540,
+      time: '2h ago'
+    },
+    {
+      id: 105,
+      author: 'Abena Osei',
+      handle: '@abena_luxury',
+      tier: 'IZORAi Gold',
+      mode: 'Frames',
+      headline: 'Obsidian & Champagne Editorial Series — Vol. IV',
+      content: 'Minimalist studio lighting captured in 4K lossless clarity for IZORAi Gold collectors.',
+      likes: 328,
+      likedByMe: false,
+      tips: 210,
+      time: '4h ago'
+    },
+    {
+      id: 106,
+      author: 'Accra Tech Founders',
+      handle: '@accrafounders',
+      tier: 'IZORAi Gold',
+      mode: 'Circles',
+      headline: 'VIP Private Circle • 1,420 Members Online',
+      content: 'Saturday Investor & Builder Roundtable at Cantonments. RSVP inside this Circle to claim your private pass.',
+      likes: 176,
+      likedByMe: false,
+      tips: 80,
+      time: '5h ago'
+    }
+  ];
+
+  let currentUser = null;
+  let activeMode = 'ALL';
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+
+  function getPosts() {
+    const stored = localStorage.getItem(POSTS_KEY);
+    if (!stored) {
+      localStorage.setItem(POSTS_KEY, JSON.stringify(DEFAULT_POSTS));
+      return DEFAULT_POSTS;
+    }
+    return JSON.parse(stored);
+  }
+
+  function savePosts(posts) {
+    localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // =========================================================================
+  // REAL-TIME AUTHENTICATION HANDLERS
+  // =========================================================================
+  function switchAuthTab(tab) {
+    document.getElementById('authError').textContent = '';
+    if (tab === 'login') {
+      document.getElementById('tabLogin').classList.add('active');
+      document.getElementById('tabRegister').classList.remove('active');
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('registerForm').style.display = 'none';
+    } else {
+      document.getElementById('tabRegister').classList.add('active');
+      document.getElementById('tabLogin').classList.remove('active');
+      document.getElementById('registerForm').style.display = 'block';
+      document.getElementById('loginForm').style.display = 'none';
+    }
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    let handle = document.getElementById('regHandle').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const password = document.getElementById('regPassword').value;
+    const tier = document.getElementById('regTier').value;
+
+    if (!handle.startsWith('@')) handle = '@' + handle;
+    if (password.length < 4) {
+      document.getElementById('authError').textContent = 'Passcode must be at least 4 characters.';
+      return;
+    }
+
+    const users = getUsers();
+    if (users.some(u => u.email === email || u.handle.toLowerCase() === handle.toLowerCase())) {
+      document.getElementById('authError').textContent = 'An account with that email or handle already exists.';
+      return;
+    }
+
+    const newUser = {
+      name,
+      handle,
+      email,
+      password,
+      tier,
+      balance: tier === 'IZORAi Gold' ? 500 : 100
+    };
+    users.push(newUser);
+    saveUsers(users);
+    startSession(newUser);
+    showToast(`Welcome to IZORAi, ${name}!`);
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const id = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPassword').value;
+
+    const users = getUsers();
+    const found = users.find(
+      u => (u.email === id || u.handle.toLowerCase() === id || '@' + u.handle.toLowerCase() === id) && u.password === pass
+    );
+
+    if (!found) {
+      document.getElementById('authError').textContent = 'Invalid credentials. Try again or use 1-Click VIP Demo Access.';
+      return;
+    }
+
+    startSession(found);
+    showToast(`Signed in as ${found.name}`);
+  }
+
+  function instantDemoLogin() {
+    const demoUser = {
+      name: 'ZorMeLo Executive',
+      handle: '@zormelo_vip',
+      email: 'vip@izorai.com',
+      tier: 'IZORAi Gold',
+      balance: 750
+    };
+    startSession(demoUser);
+    showToast('VIP Demo Session Activated');
+  }
+
+  function startSession(user) {
+    currentUser = user;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'block';
+    syncUserUI();
+    renderFeed();
+  }
+
+  function logoutUser() {
+    currentUser = null;
+    localStorage.removeItem(SESSION_KEY);
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+
+  function syncUserUI() {
+    if (!currentUser) return;
+    const initial = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('headerAvatar').textContent = initial;
+    document.getElementById('sideAvatar').textContent = initial;
+    document.getElementById('compAvatar').textContent = initial;
+    document.getElementById('headerName').textContent = currentUser.name;
+    document.getElementById('sideName').textContent = currentUser.name;
+    document.getElementById('sideHandle').textContent = currentUser.handle;
+    document.getElementById('sideTierBadge').textContent = currentUser.tier.toUpperCase();
+    document.getElementById('headerBalance').textContent = `₵${currentUser.balance.toFixed(2)}`;
+    document.getElementById('sideWallet').textContent = `₵${currentUser.balance.toFixed(2)}`;
+  }
+
+  function topUpWallet() {
+    if (!currentUser) return;
+    currentUser.balance += 100;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    syncUserUI();
+    showToast('Added ₵100.00 via Instant MoMo Top-Up');
+  }
+
+  // =========================================================================
+  // 6-MODE FEED & LIVE PUBLISHING ENGINE
+  // =========================================================================
+  function selectMode(mode, el) {
+    activeMode = mode;
+    document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    if (mode !== 'ALL') {
+      document.getElementById('postModeSelect').value = mode;
+    }
+    renderFeed();
+  }
+
+  function publishPost() {
+    const content = document.getElementById('postContent').value.trim();
+    if (!content) {
+      showToast('Write a message before publishing.');
+      return;
+    }
+    const mode = document.getElementById('postModeSelect').value;
+    const headline = document.getElementById('postTagInput').value.trim() || `Featured ${mode} Release`;
+
+    const posts = getPosts();
+    posts.unshift({
+      id: Date.now(),
+      author: currentUser.name,
+      handle: currentUser.handle,
+      tier: currentUser.tier,
+      mode,
+      headline,
+      content,
+      likes: 1,
+      likedByMe: true,
+      tips: 0,
+      time: 'Just now'
+    });
+
+    savePosts(posts);
+    serverSavePost(posts[0]);
+    document.getElementById('postContent').value = '';
+    document.getElementById('postTagInput').value = '';
+    renderFeed();
+    showToast(`Published live to IZORAi ${mode}`);
+  }
+
+  function toggleLike(postId) {
+    const posts = getPosts();
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    post.likedByMe = !post.likedByMe;
+    post.likes += post.likedByMe ? 1 : -1;
+    savePosts(posts);
+    serverUpdatePost(post.id, { endorse: post.likes });
+    renderFeed();
+  }
+
+  function sendGoldTip(postId) {
+    if (!currentUser || currentUser.balance < 10) {
+      showToast('Insufficient wallet balance. Top up ₵100 on the left panel.');
+      return;
+    }
+    currentUser.balance -= 10;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    syncUserUI();
+
+    const posts = getPosts();
+    const post = posts.find(p => p.id === postId);
+    if (post) {
+      post.tips += 10;
+      savePosts(posts);
+      serverUpdatePost(post.id, { tip_total: post.tips });
+      renderFeed();
+      showToast(`Sent ₵10 Gold Tip to ${post.author}`);
+    }
+  }
+
+  function renderModeVisual(post) {
+    switch (post.mode) {
+      case 'Flash':
+        return `
+          <div class="flash-player" onclick="showToast('Playing vertical IZORAi Flash clip in 60fps...')">
+            <span class="gold-badge">IZORAi FLASH • 9:16</span>
+            <div class="flash-play-btn">▶</div>
+            <div>
+              <div style="font-weight:700; font-size:13px;">${post.headline}</div>
+              <div style="font-size:11px; color:var(--gold-light);">Tap to play • Instant Offline Cache</div>
+            </div>
+          </div>`;
+      case 'Studio':
+        return `
+          <div class="studio-player" onclick="showToast('Streaming IZORAi Studio HD Masterclass...')">
+            <div class="flash-play-btn" style="margin:0 0 10px 0;">▶</div>
+            <div style="font-weight:700; font-size:14px;">${post.headline}</div>
+            <div style="font-size:11.5px; color:var(--gold-primary); margin-top:4px;">IZORAi STUDIO • 16:9 WIDE</div>
+          </div>`;
+      case 'Frames':
+        return `
+          <div class="media-frame">
+            <div class="media-frame-visual">
+              <div class="gold-badge" style="margin-bottom:8px;">4K EDITORIAL FRAME</div>
+              <div style="font-family:Georgia, serif; font-size:18px; color:var(--gold-light);">${post.headline}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:6px;">Obsidian Color-Graded Gallery</div>
+            </div>
+          </div>`;
+      case 'Pro':
+        return `
+          <div class="pro-box">
+            <div style="font-size:11px; color:var(--gold-primary); font-weight:700;">VERIFIED EXECUTIVE OPPORTUNITY</div>
+            <div style="font-weight:700; font-size:14px; margin-top:3px;">${post.headline}</div>
+          </div>`;
+      case 'Circles':
+        return `
+          <div class="circle-box">
+            <div>
+              <div style="font-size:11px; color:var(--gold-primary); font-weight:700;">PRIVATE CIRCLE LOUNGE</div>
+              <div style="font-weight:700; font-size:13.5px;">${post.headline}</div>
+            </div>
+            <button class="btn-outline" style="font-size:11.5px;" onclick="showToast('Joined Circle Lounge!')">Join Circle</button>
+          </div>`;
+      default:
+        return '';
+    }
+  }
+
+  function renderFeed() {
+    const query = document.getElementById('liveSearchInput').value.trim().toLowerCase();
+    const container = document.getElementById('feedContainer');
+    let posts = getPosts();
+
+    if (activeMode !== 'ALL') {
+      posts = posts.filter(p => p.mode === activeMode);
+    }
+    if (query) {
+      posts = posts.filter(
+        p =>
+          p.content.toLowerCase().includes(query) ||
+          p.author.toLowerCase().includes(query) ||
+          p.headline.toLowerCase().includes(query) ||
+          p.mode.toLowerCase().includes(query)
+      );
+    }
+
+    if (posts.length === 0) {
+      container.innerHTML = `
+        <div class="panel" style="text-align:center; padding:36px; color:var(--muted);">
+          No posts found in this view. Publish the first update above!
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = posts
+      .map(
+        post => `
+      <article class="post-card">
+        <div class="post-header">
+          <div class="post-author">
+            <div class="avatar-circle">${post.author.charAt(0).toUpperCase()}</div>
+            <div>
+              <div class="author-name">${post.author} <span class="gold-badge">${post.tier}</span></div>
+              <div class="author-meta">${post.handle} • ${post.time}</div>
+            </div>
+          </div>
+          <span class="mode-tag">IZORAi ${post.mode}</span>
+        </div>
+
+        ${renderModeVisual(post)}
+
+        <div class="post-body">${post.content}</div>
+
+        <div class="post-actions">
+          <div>
+            <button class="action-btn ${post.likedByMe ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+              ★ Endorse (${post.likes})
+            </button>
+            <button class="action-btn" onclick="showToast('Link copied to clipboard!')">
+              ↗ Share
+            </button>
+          </div>
+          <button class="tip-btn" onclick="sendGoldTip(${post.id})">
+            Tip ₵10 • Total ₵${post.tips}
+          </button>
+        </div>
+      </article>`
+      )
+      .join('');
+  }
+
+  // Auto-restore active session on page load
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      startSession(JSON.parse(savedSession));
+    }
+    serverLoadPosts().then(serverPosts => { if (serverPosts && serverPosts.length) { const local = getPosts(); const merged = [...serverPosts, ...local.filter(p => !serverPosts.find(s => s.content === p.content))]; savePosts(merged); renderFeed(); } });
+  });
+</script>
+</body>
+</html>
